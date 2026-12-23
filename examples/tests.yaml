@@ -1,0 +1,44 @@
+# Run: python -m promptlab run examples/tests.yaml --out report.html
+endpoint: http://localhost:11434/v1
+model: llama3.2
+# api_key_env: OPENAI_API_KEY   # only for hosted endpoints
+
+prompts:
+  capital:
+    system: Answer in one short sentence.
+    template: What is the capital of {{country}}?
+  extract:
+    template: |
+      Reply with JSON only, keys "city" and "country", for this text: {{text}}
+  summary:
+    template: "Summarise this in under 20 words: {{text}}"
+
+cases:
+  - name: France capital
+    prompt: capital
+    vars: {country: France}
+    checks:
+      - contains: Paris
+      - max_words: 20
+
+  - name: Japan capital
+    prompt: capital
+    vars: {country: Japan}
+    checks:
+      - contains: Tokyo
+      - not_contains: Kyoto
+
+  - name: JSON extraction
+    prompt: extract
+    vars: {text: "I flew into Nairobi, Kenya on Monday."}
+    checks:
+      - json_valid: true
+      - json_has_keys: [city, country]
+
+  - name: Summary stays short
+    prompt: summary
+    vars: {text: "The harbour town is quiet in winter and crowded in summer."}
+    checks:
+      - min_words: 5
+      - max_words: 20
+      - regex: "(?i)harbour"

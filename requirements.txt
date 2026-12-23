@@ -1,0 +1,3 @@
+# Only needed for YAML test files. JSON test files and the CLI itself use the standard library.
+pyyaml>=6.0
+pytest>=8.0
